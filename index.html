@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Segoe UI", sans-serif;
+}
+
+/* Background Foto */
+body {
+    background: url("bg.jpg") center/cover no-repeat fixed;
+}
+
+/* Overlay gelap biar teks jelas */
+.overlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.45);
+    z-index: 1;
+}
+
+/* Splash Screen Pembuka */
+.splash {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 30;
+    animation: fadeOut 3s forwards;
+    animation-delay: 2s;
+}
+
+.splash h1 {
+    color: white;
+    font-size: 2.5em;
+    text-align: center;
+    animation: zoomIn 2s ease;
+}
+
+@keyframes fadeOut {
+    to { opacity: 0; visibility: hidden; }
+}
+
+@keyframes zoomIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* Start Screen */
+.start-screen {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 20;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+.start-btn {
+    padding: 15px 40px;
+    font-size: 1.1em;
+    border: none;
+    border-radius: 30px;
+    background: #ff4d6d;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+}
+
+/* Card Ucapan */
+.card {
+    position: relative;
+    z-index: 5;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 25px;
+    width: 90%;
+    max-width: 800px;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    text-align: center;
+    display: none;
+}
+
+h2 {
+    color: #ff4d6d;
+    margin-bottom: 15px;
+}
+
+#text {
+    font-size: 1em;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+/* Kontrol Musik & Kado */
+.controls {
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.controls button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 20px;
+    background: #ff4d6d;
+    color: white;
+    cursor: pointer;
+}
+
+/* Kado Popup */
+.gift-popup {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 50;
+}
+
+.gift-box {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    max-width: 400px;
+    text-align: center;
+    animation: zoomIn 0.5s ease;
+}
+
+/* Efek visual */
+.heart, .confetti {
+    position: absolute;
+    animation: fall linear infinite;
+    z-index: 2;
+}
+
+.heart { font-size: 20px; }
+.confetti { width: 8px; height: 8px; }
+
+@keyframes fall {
+    0% { transform: translateY(-10vh); }
+    100% { transform: translateY(110vh); }
+}
+
+.firework {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    z-index: 1;
+}
+
+/* Responsive HP */
+@media (max-width: 600px) {
+    h2 { font-size: 1.6em; }
+    #text { font-size: 0.95em; }
+}
+</style>
+</head>
+<body>
+
+<div class="overlay"></div>
+
+<!-- Splash Screen -->
+<div class="splash">
+    <h1>💖 Untuk Adekk Tersayang 💖</h1>
+</div>
+
+<!-- Start Screen -->
+<div class="start-screen" id="startScreen">
+    <h1>ada apaa yaa kalo di pencet mulai 🎁</h1>
+    <button class="start-btn" onclick="startAnimation()">Mulai</button>
+</div>
+
+<!-- Card Ucapan -->
+<div class="card" id="card">
+    <h2>🎉 Selamat Ulang Tahun 🎉</h2>
+    <div id="text"></div>
+
+    <div class="controls">
+        <button onclick="toggleMusic()">⏯ Pause / Play</button>
+        <button onclick="openGift()">🎁 Buka Kado</button>
+    </div>
+</div>
+
+<!-- Popup Kado -->
+<div class="gift-popup" id="giftPopup">
+    <div class="gift-box">
+        <h2>🎁 Kejutan Untuk adekk 💗</h2>
+        <p>
+            Terima kasih sudah menjadi bagian terindah dalam hidup mas.  
+            Mas bangga sama kamu.  
+            Mas sayang kamu, hari ini, besok, dan seterusnya 🫶💗
+        </p>
+        <button onclick="closeGift()">Tutup</button>
+    </div>
+</div>
+
+<!-- Musik -->
+<audio id="bgMusic" loop>
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const message = `selamat ulang tahun adekk kecil manis kesayangan mamas😚🥰🫶
+engga kerasa yaa sekarang udah 20 tahun ajaaa,
+udah makin dewasa niee yeeee
+
+makasii yaaa adekk udah mau berjuang,
+bertahan dan mengusahakan semuanya sampai kamu ada di titik ini
+
+di umur kamu yang ke-20 ini,
+semoga dengan bertambahnya umur adekk,
+adek bisa menjadi pribadi yg lebih baik lagi,
+sehat selalu mental dan fisik nyaa,
+dilancarkan rezekinya,
+di permudah segala urusanya
+
+semoga tujuan adek dan kita berdua cepat tercapai amiiin
+
+mas mau ucapin terimaksih buat adekk,
+karena adek sudah memeberikan banyak hal
+yang belum pernah mas temui sebelumnya
+
+tetap menjadi cewek yg tidak pernah berubah
+dari awal hingga akhir yaa💓
+
+semangat teruss yaa cantikk dalam berperoses,
+ingat, menyerah bukanlah solusi ketika kamu merasa lelah
+
+tetap menjadi orang baik yaa adekkk,
+meskipun orang lain belum tentu memandang kita baik
+
+mas akan tetap disini mendoakan
+dan selalu support usaha adekk cantikk
+
+ingat terus kata kata mas yaa adekkk,
+jangan melakukan hal aneh meskipun mas tidak mengetahui itu
+karena mas sudah percaya sama adekk
+
+harapan mas juga semoga adek kedepannya selalu percaya diri,
+engga banyak insecure,
+bisa hilang rasa takut di diri adekk,
+bisa hilang juga pikiran yang mengganggu pikiran adekk
+
+semoga sukses kuliahnya,
+semoga dipermudah segala jalannya
+
+pokoknya doa terbaik buat adekkk
+
+love u more adekk manis cantikkk🫰🏻🫰🏻🫰🏻🫶🏻🫶🏻🫶🏻💐💐💐✨✨✨🤍🤍🤍💗💗💗💓💓💓
+
+sekali lagi happy birthday sayangggku
+cintaku adekk manis cantik
+tuan putri ndoro ayu🫶💗💓💗`;
+
+let i = 0;
+const speed = 25;
+const textDiv = document.getElementById("text");
+let musicPlaying = true;
+
+function typeWriter() {
+    if (i < message.length) {
+        textDiv.innerHTML += message.charAt(i);
+        i++;
+        setTimeout(typeWriter, speed);
+    }
+}
+
+function startAnimation() {
+    document.getElementById("startScreen").style.display = "none";
+    const card = document.getElementById("card");
+    card.style.display = "block";
+
+    const music = document.getElementById("bgMusic");
+    music.play();
+
+    typeWriter();
+
+    setInterval(createHeart, 400);
+    setInterval(createConfetti, 200);
+    setInterval(createFirework, 1200);
+}
+
+// Pause / Play Musik
+function toggleMusic() {
+    const music = document.getElementById("bgMusic");
+    if (musicPlaying) {
+        music.pause();
+    } else {
+        music.play();
+    }
+    musicPlaying = !musicPlaying;
+}
+
+// Kado
+function openGift() {
+    document.getElementById("giftPopup").style.display = "flex";
+}
+
+function closeGift() {
+    document.getElementById("giftPopup").style.display = "none";
+}
+
+// Efek visual
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (5 + Math.random() * 5) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 10000);
+}
+
+function createConfetti() {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.backgroundColor = `hsl(${Math.random()*360}, 100%, 60%)`;
+    c.style.animationDuration = (4 + Math.random() * 4) + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 8000);
+}
+
+function createFirework() {
+    const x = Math.random() * window.innerWidth;
+    const y = Math.random() * window.innerHeight * 0.5;
+
+    for (let i = 0; i < 20; i++) {
+        const fw = document.createElement("div");
+        fw.className = "firework";
+        fw.style.left = x + "px";
+        fw.style.top = y + "px";
+        fw.style.backgroundColor = `hsl(${Math.random()*360}, 100%, 60%)`;
+
+        const angle = Math.random() * 2 * Math.PI;
+        const distance = Math.random() * 80 + 20;
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance;
+
+        document.body.appendChild(fw);
+
+        fw.animate([
+            { transform: "translate(0,0)", opacity: 1 },
+            { transform: `translate(${dx}px, ${dy}px)`, opacity: 0 }
+        ], { duration: 1000, easing: "ease-out" });
+
+        setTimeout(() => fw.remove(), 1000);
+    }
+}
+</script>
+
+</body>
+</html>
